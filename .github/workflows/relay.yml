@@ -1,0 +1,17 @@
+# Is the relay up? Asked every 20 minutes (GitHub may run it late). A run that fails is mailed to the
+# account that owns this repository. The address asked is a secret of the repository (RELAY_UP), not
+# written here. Kept in the sign's own repository as relay/watch.yml.
+name: Relay
+on:
+  schedule:
+    - cron: "7,27,47 * * * *"
+  workflow_dispatch:
+jobs:
+  up:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Ask the relay whether it is up
+        env:
+          RELAY_UP: ${{ secrets.RELAY_UP }}
+        run: curl --silent --show-error --fail --max-time 20 --retry 3 --retry-delay 20 --retry-all-errors --output /dev/null "$RELAY_UP"
